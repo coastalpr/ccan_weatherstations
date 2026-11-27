@@ -287,7 +287,7 @@ end_date = df['Hora'].max()
 start_date = end_date - pd.Timedelta(days=0.25)
 
 # Generate hourly ticks (optional: every 1 hour)
-ticks = pd.date_range(df['Hora'].min(), df['Hora'].max(), freq='3h')
+ticks = pd.date_range(df['Hora'].min(), df['Hora'].max(), freq='1h')
 # Tick labels: first and last tick show date, others show hour
 meses = ["enero","febrero","marzo","abril","mayo","junio",
          "julio","agosto","septiembre","octubre","noviembre","diciembre"]
@@ -324,7 +324,7 @@ df["wind_lull"] = pd.to_numeric(df["wind_lull"], errors="coerce")
 
 df_wind = (
     df.set_index("Hora")[["wind_avg","wind_gust","wind_lull","wind_direction"]]
-      .resample("4h")
+      .resample("1h")
       .mean()
       .dropna()
       .reset_index()
