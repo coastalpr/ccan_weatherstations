@@ -322,24 +322,45 @@ df["wind_lull"] = pd.to_numeric(df["wind_lull"], errors="coerce")
 #    (df["wind_direction"].notna())
 #].iloc[::1].copy()  # downsample
 
+#df_wind = (
+#    df.set_index("Hora")[["wind_avg","wind_gust","wind_lull","wind_direction"]]
+#      .resample("0.25h")
+#      .mean()
+#      .dropna()
+#      .reset_index()
+#)
+
 df_wind = (
-    df.set_index("Hora")[["wind_avg","wind_gust","wind_lull","wind_direction"]]
-      .resample("0.25h")
-      .mean()
-      .dropna()
-      .reset_index()
+    df.set_index("Hora")[[
+        "wind_avg",
+        "wind_gust",
+        "wind_lull",
+        "wind_direction"
+    ]]
+    .resample("15min")
+    .mean()
+    .reset_index()
 )
 
+
 # Get the latest observation
-latest = df[["Hora", "wind_avg", "wind_direction"]].sort_values("Hora").iloc[-1:]
+#latest = df[["Hora", "wind_avg", "wind_direction"]].sort_values("Hora").iloc[-1:]
 
 # Append it to the resampled dataframe if it's not already included
+#if latest["Hora"].iloc[-1] not in df_wind["Hora"].values:
+#    df_wind = pd.concat([df_wind, latest], ignore_index=True)
+
+# Sort again by time
+#df_wind = df_wind.sort_values("Hora").reset_index(drop=True)
+#df_wind = df_wind.resample("10min", on="Hora").mean().dropna()
+latest = df[
+    ["Hora", "wind_avg", "wind_gust", "wind_lull", "wind_direction"]
+].sort_values("Hora").iloc[-1:]
+
 if latest["Hora"].iloc[-1] not in df_wind["Hora"].values:
     df_wind = pd.concat([df_wind, latest], ignore_index=True)
 
-# Sort again by time
 df_wind = df_wind.sort_values("Hora").reset_index(drop=True)
-#df_wind = df_wind.resample("10min", on="Hora").mean().dropna()
 
 #arrow_angles = (270 - df_wind["wind_direction"]) % 360
 arrow_angles = (df_wind["wind_direction"]+180) % 360
