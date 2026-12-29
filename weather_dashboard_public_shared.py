@@ -337,7 +337,7 @@ df_wind = (
         "wind_lull",
         "wind_direction"
     ]]
-    .resample("5min")
+    .resample("15min")
     .mean()
     .reset_index()
 )
